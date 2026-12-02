@@ -73,3 +73,10 @@ Because Adamant natively supports `--ple-gguf FILE`, a local deployment can moun
 
 1. **Consumer-GPU Router + Loop-LoRA Healing (Stage 3):** Keep all quantized base experts frozen and mmap the PLE table (`< 2.5 GB` RAM); train only the **48 router gates (`3.9–15.7M` params)** and the existing **`r=16` Loop-LoRA (`~133M` params)** against rejection-sampled `T=2` teacher traces from `Broot-65B` / `BeQwause_no_qwen4`. Fits comfortably on a 2-PC consumer setup (**RTX 4070 Ti SUPER 16 GB** healing `NE=64` in parallel with **RTX 5070 12 GB** healing `NE=32`).
 2. **Direct `512 → NE(layer)` Non-Uniform `LoopREAP`:** Instead of uniform pruning, retain **`256` experts inside the `L16–L31` loop core** (where `T=2` executes twice) while pruning insensitive non-loop layers (`L00–L15`, `L32–L46`) down to `64–128` experts — concentrating parameter capacity directly inside the recurrent thinking core.
+
+---
+
+## License
+
+- **Weights, Adapters, Profiles, Scripts & Recipes:** Licensed under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0) (fully open source).
+- **Paper & Analysis:** Licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (free to share and adapt with attribution).

@@ -126,3 +126,10 @@ Everything — the `56.81 GiB` standalone GGUF, the sliced `ckpt_final_groot256.
 - **[https://huggingface.co/thestashthai/Broot-65B-A6B-GGUF](https://huggingface.co/thestashthai/Broot-65B-A6B-GGUF)**
 
 Built on work from `GrootTeam`, `alesha-pro`, `IsValorum`, `mradermacher`, `Unsloth`, and `ISTA-DASLab`.
+
+---
+
+## License
+
+- **Weights, Adapters, Profiles, Recipes & Code:** Licensed under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0) (fully open source).
+- **Write-Up & Media:** Licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (free to share and adapt with attribution).
