@@ -5,6 +5,8 @@ category: "Papers"
 format: "Write-up"
 date: 2026-12-02
 order: 1
+videoSrc: "/media/broot-loop-aware-quantization.mp4"
+audioSrc: "/media/broot-125b-consumer-gpu-podcast.m4a"
 ---
 
 **Broot-65B-A6B** (*Bob + Groot*) is a local-first, loop-aware quantization of [`GrootTeam/Groot-65B-A6B-261023`](https://huggingface.co/GrootTeam/Groot-65B-A6B-261023) paired with a zero-shot sliced **`T=2` recurrent-depth loop adapter** from [`alesha-pro/Looped-Qwen3.8-Flash-Next`](https://huggingface.co/alesha-pro/Looped-Qwen3.8-Flash-Next).
