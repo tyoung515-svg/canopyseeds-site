@@ -84,7 +84,19 @@ To isolate both **(a)** the zero-shot loop transfer gain (`T=2 − T=1`) and **(
 | **Fast:** `Broot LoopUD-Q2_K_XL` | 21.3 GiB | 5 / 8 (62.5%) | 6 / 8 (75%) | **+1 (+12.5%)** | 22 / 26 | 22 / 26 | 108.0 | 74.9 |
 | **Mid:** `Broot LoopUD-IQ3_XXS` | 23.3 GiB | 3 / 8 (37.5%) | **7 / 8 (87.5%)** | **+4 (+50%)** | 20 / 26 | **24 / 26** | 93.1 | 71.6 |
 | **Flagship:** `Broot LoopUD-IQ4_XS` | 29.0 GiB | 4 / 8 (50%) | **8 / 8 (100%)** | **+4 (+50%)** | 21 / 26 | **25 / 26** | 82.4 | 58.4 |
-| *Ref (125B):* `QFN UD-IQ2_XS` *(512 exp)* | 38.8 GiB | — | **8 / 8 (100%)** | — | — | **26 / 26** | — | 74.3 |
+| *Ref (125B):* `QFN UD-IQ2_XS` *(512 exp)* | 38.8 GiB | 7 / 8 (87.5%) | **8 / 8 (100%)** | **+1 (+12.5%)** | 25 / 26 | **26 / 26** | 101.8 | 74.3 |
+
+### WikiText-2 Perplexity & KL-Divergence (`5,100` Scored Tokens, KLD vs. `Broot IQ4_XS T=1`)
+
+| Model / Quant | `T=1` PPL | `T=2` PPL | `T=1` KLD | `T=2` KLD | `T=1` Top-1 | `T=2` Top-1 |
+|---|---:|---:|---:|---:|---:|---:|
+| **Flagship:** `Broot LoopUD-IQ4_XS` | **7.226 ± 0.279** *(ref)* | **7.637 ± 0.298** | `0.000` | `0.307` | `100.0%` | `78.4%` |
+| **Mid:** `Broot LoopUD-IQ3_XXS` | **7.797 ± 0.304** | **8.126 ± 0.321** | **`0.323`** | **`0.478`** | **`77.5%`** | **`73.3%`** |
+| Uniform `Groot 8V32D-FIQ` | 8.675 ± 0.351 | 9.116 ± 0.370 | `0.540` | `0.656` | `72.3%` | `69.0%` |
+| **Fast:** `Broot LoopUD-Q2_K_XL` | 8.772 ± 0.352 | 9.180 ± 0.371 | `0.544` | `0.654` | `71.9%` | `68.7%` |
+| *Ref (125B):* `QFN UD-IQ2_XS` | **2.530 ± 0.066** | **2.742 ± 0.074** | — | — | — | — |
+
+`Broot LoopUD-IQ3_XXS` cuts KL divergence by **−40% (`0.323` vs. `0.540`)** and improves WikiText-2 PPL by **−0.88 to −0.99** over Uniform `8V32D-FIQ`. Notably, pruning 50% of experts (`512 → 256`) increases raw Wikipedia prose PPL (`2.53 → 7.23`), yet flagship **`Broot LoopUD-IQ4_XS` (`T=2`)** ties unlooped 125B `QFN T=1` overall (`25/26`) and **beats it on unit-tested Python coding (`8/8` vs. `7/8`)** in 10 GiB less RAM.
 
 ### Two Key Findings
 
