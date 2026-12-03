@@ -1,0 +1,104 @@
+{
+  "model": "unsloth/Qwen3.5-9B-MTP-GGUF",
+  "revision": "9716a636ee4bddc3fed678220b7a33dd2a4160ae",
+  "file": "Qwen3.5-9B-Q6_K.gguf",
+  "engine_commit": "6f3a9f3dee3c27545371044a3a38005721ac8a8e",
+  "main_default": {
+    "key": "f16",
+    "value": "f16"
+  },
+  "draft": {
+    "key": "f16",
+    "value": "f16",
+    "max_draft_tokens": 2
+  },
+  "layer_types_env": "3:f16:q4_0,7:q8_0:q4_0,11:q4_0:q4_0,15:q4_0:q4_0,19:q4_0:q4_0,23:q4_0:q4_0,27:q4_0:q4_0,31:q4_0:q8_0",
+  "main_layers": {
+    "3": {
+      "key": "f16",
+      "value": "q4_0"
+    },
+    "7": {
+      "key": "q8_0",
+      "value": "q4_0"
+    },
+    "11": {
+      "key": "q4_0",
+      "value": "q4_0"
+    },
+    "15": {
+      "key": "q4_0",
+      "value": "q4_0"
+    },
+    "19": {
+      "key": "q4_0",
+      "value": "q4_0"
+    },
+    "23": {
+      "key": "q4_0",
+      "value": "q4_0"
+    },
+    "27": {
+      "key": "q4_0",
+      "value": "q4_0"
+    },
+    "31": {
+      "key": "q4_0",
+      "value": "q8_0"
+    }
+  },
+  "calibration_2k": {
+    "recipe": "3:f16:q4_0,7:q8_0:q4_0,11:q4_0:q4_0,15:q4_0:q4_0,19:q4_0:q4_0,23:q4_0:q4_0,27:q4_0:q4_0,31:q4_0:q8_0",
+    "kv_payload_fraction": 0.357421875,
+    "mean_kld": 0.002164,
+    "p99_kld": 0.01556,
+    "delta_nll": 0.003662,
+    "top1_pct": 98.289,
+    "passes_pilot_gates": true
+  },
+  "holdout_8k": {
+    "recipe": "3:f16:q4_0,7:q8_0:q4_0,11:q4_0:q4_0,15:q4_0:q4_0,19:q4_0:q4_0,23:q4_0:q4_0,27:q4_0:q4_0,31:q4_0:q8_0",
+    "kv_payload_fraction": 0.357421875,
+    "mean_kld": 0.004419,
+    "p99_kld": 0.019493,
+    "delta_nll": -2.6e-05,
+    "top1_pct": 98.156,
+    "passes_pilot_gates": true
+  },
+  "holdout_main_kv_MiB": 91.5,
+  "backend": "b9509 CUDA 12 with CPU Flash Attention fallback for different per-layer K and V types",
+  "mtp_smoke_check": {
+    "prompts": 3,
+    "generated_tokens_per_prompt": 128,
+    "fp16_cache_baseline": {
+      "drafted_tokens": 328,
+      "accepted_tokens": 215,
+      "draft_acceptance_pct": 65.54878048780488,
+      "greedy_output_matches": {
+        "python": false,
+        "prose": true,
+        "long-prose": false
+      },
+      "first_differing_output_token": {
+        "python": 37,
+        "prose": null,
+        "long-prose": 60
+      }
+    },
+    "with_recipe": {
+      "drafted_tokens": 313,
+      "accepted_tokens": 222,
+      "draft_acceptance_pct": 70.92651757188499,
+      "greedy_output_matches": {
+        "python": true,
+        "prose": false,
+        "long-prose": false
+      },
+      "first_differing_output_token": {
+        "python": null,
+        "prose": 13,
+        "long-prose": 15
+      }
+    }
+  }
+}
