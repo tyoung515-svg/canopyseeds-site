@@ -3,10 +3,13 @@ import Base from '../../layouts/Base.astro';
 import { GITHUB, RELEASES } from '../../consts';
 import { useTranslations, slugOf } from '../../i18n/utils';
 import { getCollection } from 'astro:content';
+import ProjectCard from '../ProjectCard.astro';
+import { models, HF_PROFILE } from '../../data/projects';
 import { getRelativeLocaleUrl } from 'astro:i18n';
 const featured = (await getCollection('knowledge', (e) => e.id.startsWith('en/') && Boolean(e.data.edition))).sort((a,b) => a.data.order - b.data.order);
 
 const { locale = 'en' } = Astro.props;
+const featuredModels = models.filter((m) => m.status === 'released');
 const t = useTranslations(locale);
 ---
 
@@ -38,6 +41,22 @@ const t = useTranslations(locale);
             width="520"
             loading="eager"
           />
+        </div>
+      </section>
+
+      <!-- models -->
+      <section class="section home-models">
+        <div class="section-head">
+          <p class="eyebrow">{t('home.models.eyebrow')}</p>
+          <h2>{t('home.models.heading')}</h2>
+          <p>{t('home.models.lede')}</p>
+        </div>
+        <div class="pj-grid">
+          {featuredModels.map((m) => <ProjectCard project={m} locale={locale} />)}
+        </div>
+        <div class="cta-row">
+          <a class="btn" href={getRelativeLocaleUrl(locale, '/models/')}>{t('home.models.cta')}</a>
+          <a class="btn btn-ghost" href={HF_PROFILE} target="_blank" rel="noopener">{t('home.models.hf')}</a>
         </div>
       </section>
 

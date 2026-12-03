@@ -1,0 +1,58 @@
+---
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import type { Project, ProjectLink } from '../data/projects';
+
+interface Props {
+  project: Project;
+  locale?: string;
+  wide?: boolean;
+}
+const { project: p, locale = 'en', wide = false } = Astro.props;
+const hrefOf = (l: ProjectLink) => (l.path ? getRelativeLocaleUrl(locale as any, l.path) : (l.href as string));
+---
+
+<article class={`pj-card${wide ? ' pj-card--wide' : ''}`} id={p.id}>
+  <div class="pj-top">
+    <span class="pj-status" data-s={p.status}>{p.statusLabel}</span>
+    <span class="pj-kicker">{p.kicker}</span>
+  </div>
+  <h3>{p.name}</h3>
+  <p>{p.summary}</p>
+  {p.stats && (
+    <div class="pj-stats">
+      {p.stats.map((s) => (
+        <div>
+          <span class="pj-stat-n">{s.n}</span>
+          <span class="pj-stat-l">{s.l}</span>
+        </div>
+      ))}
+    </div>
+  )}
+  {p.bullets && (
+    <ul class="pj-list">
+      {p.bullets.map((b) => <li>{b}</li>)}
+    </ul>
+  )}
+  {p.shots && (
+    <div class="pj-shots">
+      {p.shots.map((s) => (
+        <figure>
+          <a href={s.src} target="_blank" rel="noopener"><img src={s.src} alt={s.alt} loading="lazy" /></a>
+          <figcaption>{s.caption}</figcaption>
+        </figure>
+      ))}
+    </div>
+  )}
+  {p.note && <p class="pj-note">{p.note}</p>}
+  {p.links.length > 0 && (
+    <div class="pj-actions">
+      {p.links.map((l, i) => (
+        <a
+          class={`btn btn-sm${i > 0 ? ' btn-ghost' : ''}`}
+          href={hrefOf(l)}
+          {...(l.path ? {} : { target: '_blank', rel: 'noopener' })}
+        >{l.label}</a>
+      ))}
+    </div>
+  )}
+</article>

@@ -9,6 +9,8 @@ const t = useTranslations(locale);
 let base = getRelativeLocaleUrl(locale, '/');
 if (!base.endsWith('/')) base += '/';
 const knHref = getRelativeLocaleUrl(locale, '/knowledge');
+const modelsHref = getRelativeLocaleUrl(locale, '/models');
+const toolsHref = getRelativeLocaleUrl(locale, '/tools');
 ---
 <header class="nav">
   <a class="brand" href={base}>
@@ -19,6 +21,8 @@ const knHref = getRelativeLocaleUrl(locale, '/knowledge');
   <nav class="nav-links">
     <a href={`${base}#how`}>{t('nav.how')}</a>
     <a href={`${base}#why`}>{t('nav.why')}</a>
+    <a href={modelsHref}>{t('nav.models')}</a>
+    <a href={toolsHref}>{t('nav.tools')}</a>
     <a href={knHref}>{t('nav.knowledge')}</a>
     <a href={GITHUB} target="_blank" rel="noopener">{t('nav.github')}</a>
     <LangSwitcher locale={locale} path={path} />

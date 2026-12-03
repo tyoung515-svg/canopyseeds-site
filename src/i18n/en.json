@@ -3,6 +3,8 @@
     "brandBy": "by Canopy Seed",
     "how": "How it works",
     "why": "Why",
+    "models": "Models",
+    "tools": "Tools",
     "knowledge": "Knowledge",
     "github": "GitHub",
     "getBob": "Get BoB",
@@ -15,6 +17,9 @@
     "how": "How it works",
     "story": "The story",
     "knowledge": "Knowledge",
+    "models": "Models",
+    "tools": "Tools",
+    "huggingface": "Hugging Face",
     "fine": "Built solo, with a lot of help from some very cheap models.",
     "copyright": "© 2026 Canopy Seed"
   },
@@ -27,6 +32,14 @@
     "knowledge": {
       "title": "Knowledge · BoB",
       "description": "Papers, tutorials, work shapes, and architecture for BoB and the Canopy Seed philosophy."
+    },
+    "models": {
+      "title": "Models · Canopy Seed",
+      "description": "Quantized and pruned builds of open models that run on one consumer GPU: the Broot family, BeQwause and LoopUD quants. A Canopy Seed project."
+    },
+    "tools": {
+      "title": "Tools · Canopy Seed",
+      "description": "Open tools from the Canopy Seed workshop: Curve Bench for tuning AMD Ryzen."
     },
     "entrySuffix": " · BoB"
   },
@@ -41,6 +54,13 @@
       "trust": "Runs on your machine, with your keys · open source · pennies a build",
       "artAlt": "BoB, a Highlander hoisting a mechanical keyboard overhead",
       "tour": "Take a tour"
+    },
+    "models": {
+      "eyebrow": "Models",
+      "heading": "Open models you can run at home",
+      "lede": "Quantized and pruned builds of open models, made to run on one consumer GPU. All of them are on Hugging Face, with the method written up in Knowledge.",
+      "cta": "See all models",
+      "hf": "Hugging Face"
     },
     "backronym": {
       "eyebrow": "What the name means",
@@ -189,5 +209,20 @@
       "title": "The Harness Is the Machine",
       "description": "Persistence, identity, and the limits of model-level AI governance. A research manuscript by Travis Young, with BoB."
     }
+  },
+  "models": {
+    "eyebrow": "Models",
+    "title": "Models we’ve built",
+    "intro": "Quantized and pruned builds of open models, made to run on one consumer GPU. Every model is on Hugging Face under thestashthai, and the methods are written up in Knowledge.",
+    "viewAll": "All models on Hugging Face",
+    "collectionBroot": "The Broot family",
+    "collectionLoopUD": "LoopUD Quants",
+    "builtOn": "Built on other people’s work",
+    "builtOnIntro": "None of this starts from scratch. This is who made the models, adapters and engine underneath. The licenses are on each model card."
+  },
+  "tools": {
+    "eyebrow": "Tools",
+    "title": "Tools",
+    "intro": "Open tools from the same workshop as BoB."
   }
 }

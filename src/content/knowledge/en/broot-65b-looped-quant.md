@@ -40,7 +40,7 @@ Zero retraining, zero base-weight edits.
 
 ## 2. Engine Port (`Adamant`, `sm_89`)
 
-To run `T=2` looping natively on Windows with a 16 GB RTX 4070 Ti SUPER (`sm_89`), we ported the full `loop_adapter` stack into **Adamant** (our `sm_89` Windows fork of Basalt/Strata):
+To run `T=2` looping natively on Windows with a 16 GB RTX 4070 Ti SUPER (`sm_89`), we ported the full `loop_adapter` stack into [**Adamant**](https://github.com/nixcat-dev/adamant), nixcat-dev’s Ada Lovelace / Ampere fork of [Basalt](https://github.com/jesdga95/basalt) (by Jesús Gulfo), which is itself a fork of [Strata](https://github.com/Niko1221/Strata) (by Niko1221), all MIT. The loop-adapter stack is our own patch set on top of Adamant:
 
 - **CUDA kernels & hooks:** Ported `loop_adapter.{hpp,cu}` and shared-expert hooks for both decode and prefill (`gated_workspace` mode, `kQsaCommitMaxLayers` bumped `16 → 32` for looped QSA commits).
 - **`NE == 256` router-LoRA decode path:** Upstream's fused decode router assumed `NE == 512`; we added a clean `NE != 512` path (`bf16_gemv_fp32_mmvf_multi` + `loop_lora_add(..., kMoeGate)` + `router_top10`) so `256`-expert Groot runs with full LoRA-adjusted routing on every loop pass.

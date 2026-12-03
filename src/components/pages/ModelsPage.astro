@@ -1,0 +1,39 @@
+---
+import Base from '../../layouts/Base.astro';
+import ProjectCard from '../ProjectCard.astro';
+import { useTranslations } from '../../i18n/utils';
+import { models, credits, HF_PROFILE, HF_BROOT_COLLECTION, HF_LOOPUD_COLLECTION } from '../../data/projects';
+
+const { locale = 'en' } = Astro.props;
+const t = useTranslations(locale);
+---
+
+<Base lang={locale} path="/models/" title={t('meta.models.title')} description={t('meta.models.description')}>
+  <div class="kn-wrap">
+    <div class="kn-head">
+      <p class="eyebrow">{t('models.eyebrow')}</p>
+      <h1>{t('models.title')}</h1>
+      <p>{t('models.intro')}</p>
+      {locale !== 'en' && <span class="language-note">{t('knowledge.englishOnly')}</span>}
+      <div class="cta-row">
+        <a class="btn" href={HF_PROFILE} target="_blank" rel="noopener">{t('models.viewAll')}</a>
+        <a class="btn btn-ghost" href={HF_BROOT_COLLECTION} target="_blank" rel="noopener">{t('models.collectionBroot')}</a>
+        <a class="btn btn-ghost" href={HF_LOOPUD_COLLECTION} target="_blank" rel="noopener">{t('models.collectionLoopUD')}</a>
+      </div>
+    </div>
+
+    <div class="pj-grid">
+      {models.map((m) => <ProjectCard project={m} locale={locale} />)}
+    </div>
+
+    <section class="pj-credits" aria-labelledby="built-on">
+      <h2 id="built-on">{t('models.builtOn')}</h2>
+      <p>{t('models.builtOnIntro')}</p>
+      <ul>
+        {credits.map((c) => (
+          <li><strong>{c.what}:</strong> <a href={c.href} target="_blank" rel="noopener">{c.who}</a></li>
+        ))}
+      </ul>
+    </section>
+  </div>
+</Base>

@@ -1,0 +1,9 @@
+---
+import ToolsPage from '../../components/pages/ToolsPage.astro';
+import { nonDefaultLocales } from '../../i18n/utils';
+export function getStaticPaths() {
+  return nonDefaultLocales.map((locale) => ({ params: { locale }, props: { locale } }));
+}
+const { locale } = Astro.props;
+---
+<ToolsPage locale={locale} />

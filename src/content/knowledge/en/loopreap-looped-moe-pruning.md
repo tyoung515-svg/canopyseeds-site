@@ -34,7 +34,7 @@ Because Pass 2 sees a shifted activation distribution and modified router logits
 
 ## 2. Empirical `512 → 256 → 128 → 64 → 32` Zero-Shot Scaling Cliff
 
-Using our 26-task programmatic evaluation suite (10 Olympiad Math, 8 Unit-Tested Python Coding, 8 BoB/Hermes Tool-Calling Harness) on a single **RTX 4070 Ti SUPER (16 GB VRAM) + Ryzen 9 9950X + 64 GB DDR5** running Adamant (`T=2` looped):
+Using our 26-task programmatic evaluation suite (10 Olympiad Math, 8 Unit-Tested Python Coding, 8 BoB/Hermes Tool-Calling Harness) on a single **RTX 4070 Ti SUPER (16 GB VRAM) + Ryzen 9 9950X + 64 GB DDR5** running [Adamant](https://github.com/nixcat-dev/adamant) (nixcat-dev’s fork of Basalt) with our `T=2` loop-adapter patches:
 
 | Stage | Model | Experts / Layer | Experts Size | `T=2` Total | Math | Code | Harness | Decode tok/s | Status |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |

@@ -1,0 +1,24 @@
+---
+import Base from '../../layouts/Base.astro';
+import ProjectCard from '../ProjectCard.astro';
+import { useTranslations } from '../../i18n/utils';
+import { tools } from '../../data/projects';
+
+const { locale = 'en' } = Astro.props;
+const t = useTranslations(locale);
+---
+
+<Base lang={locale} path="/tools/" title={t('meta.tools.title')} description={t('meta.tools.description')}>
+  <div class="kn-wrap">
+    <div class="kn-head">
+      <p class="eyebrow">{t('tools.eyebrow')}</p>
+      <h1>{t('tools.title')}</h1>
+      <p>{t('tools.intro')}</p>
+      {locale !== 'en' && <span class="language-note">{t('knowledge.englishOnly')}</span>}
+    </div>
+
+    <div class="pj-stack">
+      {tools.map((p) => <ProjectCard project={p} locale={locale} wide />)}
+    </div>
+  </div>
+</Base>
