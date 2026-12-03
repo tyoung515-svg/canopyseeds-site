@@ -4,7 +4,6 @@ description: "A 32-probe sensitivity map for Qwen3.5-9B, with uniform Q8 and Q4 
 category: "Papers"
 format: "Write-up"
 date: 2026-12-03
-draft: true
 order: 3
 ---
 
