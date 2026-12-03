@@ -36,7 +36,8 @@ def recipe_arg(formats):
 
 
 def footprint(formats):
-    return sum(FORMATS[fmt] for fmt in formats) / (64 * len(TARGETS))
+    block_bytes = {**FORMATS, "iq4_nl": 18, "q6_K": 210 / 8, "q2_K": 84 / 8}
+    return sum(block_bytes[fmt] for fmt in formats) / (64 * len(TARGETS))
 
 
 def passes(result):
@@ -48,13 +49,19 @@ def passes(result):
     )
 
 
-def run(args, corpus, label, context, chunks, case, formats=None):
-    reference = args.out / f"{label}-f16.kld"
+def run(args, corpus, label, context, chunks, case, formats=None, *, reference=None, native=False):
+    if reference is None:
+        reference = args.out / f"{label}-f16.kld"
     log = args.out / f"{label}-{case}.log"
+    key, value = "f16", "f16"
+    if native:
+        if formats is None or len(formats) != len(TARGETS) or len(set(zip(formats[::2], formats[1::2]))) != 1:
+            raise ValueError("Native cache flags require one consistent pair of formats")
+        key, value = formats[:2]
     command = [
         str(args.exe), "-m", str(args.model), "-f", str(corpus),
         "-c", str(context), "--chunks", str(chunks), "-b", "512", "-ub", "512",
-        "-ngl", "99", "-fa", "on", "-fit", "off", "-ctk", "f16", "-ctv", "f16",
+        "-ngl", "99", "-fa", "on", "-fit", "off", "-ctk", key, "-ctv", value,
         "--verbosity", "4", "--kl-divergence-base", str(reference),
     ]
     env = os.environ.copy()
@@ -63,7 +70,7 @@ def run(args, corpus, label, context, chunks, case, formats=None):
     if formats is not None:
         command.append("--kl-divergence")
         override = recipe_arg(formats)
-        if override:
+        if override and not native:
             env["LLAMA_KV_LAYER_TYPES"] = override
     with log.open("wb") as stream:
         subprocess.run(command, env=env, stdout=stream, stderr=subprocess.STDOUT, check=True, timeout=300)
@@ -76,9 +83,11 @@ def run(args, corpus, label, context, chunks, case, formats=None):
         return None
 
     actual = re.findall(r"layer (\d+) KV override: (\w+)/(\w+)", output)
-    expected = [tuple(entry.split(":")) for entry in recipe_arg(formats).split(",") if entry]
+    expected = [] if native else [tuple(entry.split(":")) for entry in recipe_arg(formats).split(",") if entry]
     if actual != expected:
         raise RuntimeError(f"Cache overrides differ in {log}. Expected {expected}, saw {actual}")
+    if native and (f"K ({key}):" not in output or f"V ({value}):" not in output):
+        raise RuntimeError(f"Native cache formats were not confirmed in {log}")
     measurements = {}
     for metric, pattern in PATTERNS.items():
         match = re.search(pattern, output)

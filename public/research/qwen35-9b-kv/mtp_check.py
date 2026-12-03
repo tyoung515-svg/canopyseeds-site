@@ -18,7 +18,7 @@ def request(base, route, payload=None, timeout=120):
         return json.load(resp)
 
 
-def run_case(args, label, recipe, speculation, prompts):
+def run_case(args, label, recipe, speculation, prompts, *, main_cache=("f16", "f16")):
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
         port = sock.getsockname()[1]
@@ -33,7 +33,7 @@ def run_case(args, label, recipe, speculation, prompts):
     command = [
         str(args.exe), "-m", str(args.model), "--host", "127.0.0.1", "--port", str(port),
         "-c", "8192", "-b", "512", "-ub", "512", "-ngl", "99", "-fa", "on", "-fit", "off",
-        "--parallel", "1", "--no-ui", "--verbosity", "4", "-ctk", "f16", "-ctv", "f16",
+        "--parallel", "1", "--no-ui", "--verbosity", "4", "-ctk", main_cache[0], "-ctv", main_cache[1],
         "--spec-type", speculation,
     ]
     if speculation == "draft-mtp":

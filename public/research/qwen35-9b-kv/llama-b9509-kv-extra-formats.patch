@@ -1,0 +1,219 @@
+diff --git a/src/llama-graph.cpp b/src/llama-graph.cpp
+index f910528..ed58f9f 100644
+--- a/src/llama-graph.cpp
++++ b/src/llama-graph.cpp
+@@ -2278,12 +2278,18 @@ ggml_tensor * llm_graph_context::build_attn(
+             int       il) const {
+     GGML_ASSERT(v_mla == nullptr);
+ 
+-    if (inp->self_k_rot) {
++    const auto * mctx_cur = inp->mctx;
++    ggml_tensor * k = mctx_cur->get_k(ctx0, il);
++    ggml_tensor * v = mctx_cur->get_v(ctx0, il);
++    const bool rotate_k = inp->self_k_rot && (arch != LLM_ARCH_QWEN35 || ggml_is_quantized(k->type));
++    const bool rotate_v = inp->self_v_rot && (arch != LLM_ARCH_QWEN35 || ggml_is_quantized(v->type));
++
++    if (rotate_k) {
+         q_cur = ggml_mul_mat_aux(ctx0, q_cur, inp->self_k_rot);
+         k_cur = ggml_mul_mat_aux(ctx0, k_cur, inp->self_k_rot);
+     }
+ 
+-    if (inp->self_v_rot) {
++    if (rotate_v) {
+         v_cur = ggml_mul_mat_aux(ctx0, v_cur, inp->self_v_rot);
+     }
+ 
+@@ -2294,8 +2300,6 @@ ggml_tensor * llm_graph_context::build_attn(
+     ggml_build_forward_expand(gf, v_cur);
+     ggml_build_forward_expand(gf, k_cur);
+ 
+-    const auto * mctx_cur = inp->mctx;
+-
+     // store to KV cache
+     {
+         const auto & k_idxs = inp->get_k_idxs();
+@@ -2308,13 +2312,11 @@ ggml_tensor * llm_graph_context::build_attn(
+     const auto & kq_mask = inp->get_kq_mask();
+ 
+     ggml_tensor * q = q_cur;
+-    ggml_tensor * k = mctx_cur->get_k(ctx0, il);
+-    ggml_tensor * v = mctx_cur->get_v(ctx0, il);
+ 
+     ggml_tensor * cur = build_attn_mha(q, k, v, kq_b, kq_mask, sinks, v_mla, kq_scale, il);
+     cb(cur, "kqv_out", il);
+ 
+-    if (inp->self_v_rot) {
++    if (rotate_v) {
+         cur = ggml_mul_mat_aux(ctx0, cur, inp->self_v_rot);
+     }
+ 
+diff --git a/src/llama-kv-cache.cpp b/src/llama-kv-cache.cpp
+index 82da38e..668d380 100644
+--- a/src/llama-kv-cache.cpp
++++ b/src/llama-kv-cache.cpp
+@@ -8,9 +8,11 @@
+ #include <algorithm>
+ #include <cassert>
+ #include <cmath>
++#include <cstdlib>
+ #include <cstring>
+ #include <limits>
+ #include <map>
++#include <sstream>
+ #include <stdexcept>
+ 
+ static bool ggml_is_power_of_2(int n) {
+@@ -77,6 +79,51 @@ static ggml_tensor * ggml_mul_mat_aux(
+ // llama_kv_cache
+ //
+ 
++// Research override for Qwen3.5-9B main-model attention. The draft cache
++// continues to use the context's default cache types.
++static std::map<uint32_t, std::pair<ggml_type, ggml_type>> qwen35_kv_layer_types(
++        const llama_model & model, const llama_hparams & hparams) {
++    const char * recipe = std::getenv("LLAMA_KV_LAYER_TYPES");
++    if (!recipe || !*recipe) {
++        return {};
++    }
++    if (model.arch != LLM_ARCH_QWEN35 || hparams.n_layer - hparams.nextn_predict_layers != 32) {
++        throw std::runtime_error("LLAMA_KV_LAYER_TYPES requires Qwen3.5-9B");
++    }
++
++    const auto parse_type = [](const std::string & name) {
++        for (ggml_type type : {GGML_TYPE_F16, GGML_TYPE_Q8_0, GGML_TYPE_Q4_0,
++                              GGML_TYPE_IQ4_NL, GGML_TYPE_Q6_K, GGML_TYPE_Q2_K}) {
++            if (name == ggml_type_name(type)) {
++                return type;
++            }
++        }
++        throw std::runtime_error("invalid LLAMA_KV_LAYER_TYPES cache type: " + name);
++    };
++
++    std::map<uint32_t, std::pair<ggml_type, ggml_type>> types;
++    std::istringstream entries(recipe);
++    for (std::string entry; std::getline(entries, entry, ','); ) {
++        const auto first = entry.find(':');
++        const auto second = first == std::string::npos ? first : entry.find(':', first + 1);
++        const auto layer = entry.substr(0, first);
++        if (second == std::string::npos || layer.empty() || layer.size() > 2 ||
++                layer.find_first_not_of("0123456789") != std::string::npos) {
++            throw std::runtime_error("expected LLAMA_KV_LAYER_TYPES entries in layer:key_type:value_type format");
++        }
++        const uint32_t il = std::stoul(layer);
++        if (il >= 32 || hparams.is_recr(il) ||
++                !types.emplace(il, std::make_pair(parse_type(entry.substr(first + 1, second - first - 1)),
++                                                parse_type(entry.substr(second + 1)))).second) {
++            throw std::runtime_error("invalid or duplicate LLAMA_KV_LAYER_TYPES layer: " + layer);
++        }
++    }
++    if (std::string(recipe).back() == ',') {
++        throw std::runtime_error("trailing comma in LLAMA_KV_LAYER_TYPES");
++    }
++    return types;
++}
++
+ llama_kv_cache::llama_kv_cache(
+         const llama_model & model,
+         const llama_hparams & hparams,
+@@ -98,6 +145,9 @@ llama_kv_cache::llama_kv_cache(
+     GGML_ASSERT(kv_size % n_pad == 0);
+ 
+     const uint32_t n_layer_kv = hparams.n_layer_kv();
++    const auto layer_types = qwen35_kv_layer_types(model, hparams);
++    bool quantized_k = ggml_is_quantized(type_k);
++    bool quantized_v = ggml_is_quantized(type_v);
+ 
+     // define a comparator for the buft -> ctx map to ensure that the order is well-defined:
+     struct ggml_backend_buft_comparator {
+@@ -187,11 +237,17 @@ llama_kv_cache::llama_kv_cache(
+         const uint32_t n_embd_k_gqa =            hparams.n_embd_k_gqa(il);
+         const uint32_t n_embd_v_gqa = !v_trans ? hparams.n_embd_v_gqa(il) : hparams.n_embd_v_gqa_max();
+ 
++        const auto override = layer_types.find(il);
++        const auto k_type = override == layer_types.end() ? type_k : override->second.first;
++        const auto v_type = override == layer_types.end() ? type_v : override->second.second;
++        // The research K-quants use the CPU row writer and attention kernels.
++        const bool cpu_kv = k_type == GGML_TYPE_Q6_K || k_type == GGML_TYPE_Q2_K ||
++                            v_type == GGML_TYPE_Q6_K || v_type == GGML_TYPE_Q2_K;
+         const char * dev_name = "CPU";
+ 
+         ggml_backend_buffer_type_t buft = ggml_backend_cpu_buffer_type();
+ 
+-        if (offload) {
++        if (offload && !cpu_kv) {
+             auto * dev = model.dev_layer(il);
+             buft = ggml_backend_dev_buffer_type(dev);
+ 
+@@ -208,8 +264,20 @@ llama_kv_cache::llama_kv_cache(
+         const bool has_k = true;
+         const bool has_v = !is_mla;
+ 
+-        ggml_tensor * k = has_k ? ggml_new_tensor_3d(ctx, type_k, n_embd_k_gqa, kv_size, n_stream) : nullptr;
+-        ggml_tensor * v = has_v ? ggml_new_tensor_3d(ctx, type_v, n_embd_v_gqa, kv_size, n_stream) : nullptr;
++        if (override != layer_types.end()) {
++            if (v_trans || n_embd_k_gqa % ggml_blck_size(k_type) || n_embd_v_gqa % ggml_blck_size(v_type)) {
++                throw std::runtime_error("LLAMA_KV_LAYER_TYPES requires Flash Attention and compatible KV widths");
++            }
++            LLAMA_LOG_INFO("%s: layer %u KV override: %s/%s\n", __func__, il,
++                    ggml_type_name(k_type), ggml_type_name(v_type));
++            if (cpu_kv) {
++                LLAMA_LOG_INFO("%s: layer %u KV stored on CPU for K-quant row writes\n", __func__, il);
++            }
++        }
++        quantized_k |= ggml_is_quantized(k_type);
++        quantized_v |= ggml_is_quantized(v_type);
++        ggml_tensor * k = has_k ? ggml_new_tensor_3d(ctx, k_type, n_embd_k_gqa, kv_size, n_stream) : nullptr;
++        ggml_tensor * v = has_v ? ggml_new_tensor_3d(ctx, v_type, n_embd_v_gqa, kv_size, n_stream) : nullptr;
+ 
+         has_k && ggml_format_name(k, "cache_k_l%d", il);
+         has_v && ggml_format_name(v, "cache_v_l%d", il);
+@@ -278,8 +346,8 @@ llama_kv_cache::llama_kv_cache(
+ 
+         LLAMA_LOG_INFO("%s: size = %7.2f MiB (%6u cells, %3d layers, %2u/%u seqs), K (%s): %7.2f MiB, V (%s): %7.2f MiB\n", __func__,
+                 (float)(memory_size_k + memory_size_v) / (1024.0f * 1024.0f), kv_size, (int) layers.size(), n_seq_max, n_stream,
+-                ggml_type_name(type_k), (float)memory_size_k / (1024.0f * 1024.0f),
+-                ggml_type_name(type_v), (float)memory_size_v / (1024.0f * 1024.0f));
++                layer_types.empty() ? ggml_type_name(type_k) : "recipe", (float)memory_size_k / (1024.0f * 1024.0f),
++                layer_types.empty() ? ggml_type_name(type_v) : "recipe", (float)memory_size_v / (1024.0f * 1024.0f));
+     }
+ 
+     const char * LLAMA_ATTN_ROT_DISABLE = getenv("LLAMA_ATTN_ROT_DISABLE");
+@@ -291,7 +359,7 @@ llama_kv_cache::llama_kv_cache(
+     attn_rot_k =
+         !attn_rot_disable &&
+         n_embd_head_k_all > 0 &&
+-        ggml_is_quantized(type_k) &&
++        quantized_k &&
+         hparams.n_embd_head_k() % 64 == 0;
+ 
+     // always create Hadamard rotation tensors for DeepSeek V3.2 DSA lightning indexer
+@@ -302,7 +370,7 @@ llama_kv_cache::llama_kv_cache(
+     attn_rot_v =
+         !attn_rot_disable &&
+         n_embd_head_v_all > 0 &&
+-        ggml_is_quantized(type_v) &&
++        quantized_v &&
+         hparams.n_embd_head_v() % 64 == 0;
+ 
+     LLAMA_LOG_INFO("%s: attn_rot_k = %d, n_embd_head_k_all = %d\n", __func__, attn_rot_k, n_embd_head_k_all);
+@@ -1767,14 +1835,18 @@ ggml_tensor * llama_kv_cache::build_rope_shift(
+         tmp = ggml_cast(ctx, cur, GGML_TYPE_F32);
+ 
+         // rotate back
+-        tmp = ggml_mul_mat_aux(ctx, tmp, rot);
++        if (rot) {
++            tmp = ggml_mul_mat_aux(ctx, tmp, rot);
++        }
+ 
+         tmp = ggml_rope_ext(ctx, tmp,
+                 shift, factors, n_rot, rope_type, n_ctx_orig, freq_base, freq_scale,
+                 yarn_ext_factor, yarn_attn_factor, yarn_beta_fast, yarn_beta_slow);
+ 
+         // rotate fwd
+-        tmp = ggml_mul_mat_aux(ctx, tmp, rot);
++        if (rot) {
++            tmp = ggml_mul_mat_aux(ctx, tmp, rot);
++        }
+ 
+         tmp = ggml_cpy(ctx, tmp, cur);
+     } else {
