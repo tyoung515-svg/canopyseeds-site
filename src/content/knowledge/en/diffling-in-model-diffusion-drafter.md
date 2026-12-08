@@ -7,6 +7,7 @@ date: 2026-12-08
 order: 0
 draft: false
 status: "Preliminary: single seed for the headline arms"
+audioSrc: "/media/diffling-drafters-podcast.m4a"
 ---
 
 - **Adapters, logs, code and data recipe:** [thestashthai/DiffLing-Ling-3.0-tiny](https://huggingface.co/thestashthai/DiffLing-Ling-3.0-tiny)
