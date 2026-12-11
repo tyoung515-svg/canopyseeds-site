@@ -7,16 +7,19 @@ date: 2026-12-11
 order: 0
 draft: false
 status: "Position piece"
-# STAGED: add the NotebookLM media here once the files are in public/media/you-cant-ban-math/
-# companionMedia:
-#   - kind: "video"
-#     title: "You Can't Ban Math (video overview)"
-#     src: "/media/you-cant-ban-math/you-cant-ban-math-overview.mp4"
-#     duration: "0:00"
-#   - kind: "audio"
-#     title: "You Can't Ban Math (audio deep dive)"
-#     src: "/media/you-cant-ban-math/you-cant-ban-math-podcast.m4a"
-#     duration: "0:00"
+companionMedia:
+  - kind: "video"
+    title: "The Explainer: Architectures of Intelligence"
+    src: "/media/you-cant-ban-math/The_Explainer__Architectures_of_Intelligence.mp4"
+    duration: "7:05"
+  - kind: "audio"
+    title: "Why Banning Open-Source AI Fails"
+    src: "/media/you-cant-ban-math/Why_Banning_Open_Source_AI_Fails.m4a"
+    duration: "23:18"
+  - kind: "audio"
+    title: "Why Banning Open-Weight AI Backfires"
+    src: "/media/you-cant-ban-math/Why_Banning_Open_Weight_AI_Backfires.m4a"
+    duration: "5:04"
 ---
 
 - **Interactive research notebook (full corpus and citations):** [You Can't Ban Math: Open Weights, Regulatory Capture & Sovereign Defense](https://notebooklm.google.com/notebook/3f1ad269-068a-438c-a15f-de9a7b1736bc)
