@@ -1,5 +1,5 @@
 // Copy for the Models and Tools pages. Figures come from the Hugging Face model cards
-// (huggingface.co/thestashthai) and the Curve Bench README; keep them in step with those.
+// (huggingface.co/thestashthai) and the Curve Bench and Napkincraft READMEs; keep them in step with those.
 
 export const HF_PROFILE = 'https://huggingface.co/thestashthai';
 export const HF_BROOT_COLLECTION =
@@ -7,6 +7,7 @@ export const HF_BROOT_COLLECTION =
 export const HF_LOOPUD_COLLECTION =
   'https://huggingface.co/collections/thestashthai/loopud-quants-6b11d391d005d2bf961e91c7';
 
+export const NAPKINCRAFT = 'https://github.com/tyoung515-svg/napkincraft';
 export const CURVE_BENCH = 'https://github.com/tyoung515-svg/curve-bench';
 
 export type Status = 'released' | 'preview' | 'wip' | 'experiment' | 'unreleased';
@@ -157,6 +158,33 @@ export const credits: { what: string; who: string; href: string }[] = [
 ];
 
 export const tools: Project[] = [
+  {
+    id: 'napkincraft',
+    name: 'Napkincraft',
+    status: 'preview',
+    statusLabel: 'Desktop preview · v0.1.0',
+    kicker: 'Windows · macOS · Linux · MIT',
+    summary:
+      'Sketch a part, tell your AI what needs to fit, and let SolidCraft build an editable 3D model. Mark up the result and keep the conversation going until the dimensions are right.',
+    shots: [
+      {
+        src: '/tools/napkincraft/01-sketch.png',
+        alt: 'A hand-drawn rectangle divided into three compartments on the Napkincraft sketchpad',
+        caption: 'Start with a rough sketch and a request for a tray to hold screws, nuts and washers.',
+      },
+      {
+        src: '/tools/napkincraft/04-revision.png',
+        alt: 'A teal 3D tray with two round cups in the large compartment and two smaller sections on the right',
+        caption: 'Circle two spots on the first model and ask for cups to keep tiny screws together.',
+      },
+    ],
+    note: 'Try the sample tray locally without an account, or connect your own AI through the app or MCP. Check fit, materials and loads before you build.',
+    links: [
+      { label: 'Watch the 54-second demo', path: '/knowledge/napkincraft/' },
+      { label: 'Download preview', href: NAPKINCRAFT + '/releases/tag/v0.1.0' },
+      { label: 'Source and docs', href: NAPKINCRAFT },
+    ],
+  },
   {
     id: 'curve-bench',
     name: 'Curve Bench',
