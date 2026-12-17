@@ -1,0 +1,12 @@
+{
+  "design": {
+    "shape": "square",
+    "width": 120,
+    "depth": 120,
+    "height": 24,
+    "wall": 18,
+    "relief": 14,
+    "features": []
+  },
+  "colors": []
+}

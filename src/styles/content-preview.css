@@ -49,3 +49,17 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--green-2); outli
   .nav-links { width: 100%; justify-content: space-between; flex-wrap: wrap; }
   .footer-links { flex-wrap: wrap; justify-content: center; gap: 12px 20px; }
 }
+
+.prose .phone-comparison {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  max-width: 39rem;
+  margin: 1.5rem auto;
+}
+.prose .phone-comparison figure { margin: 0; }
+.prose .phone-comparison a { display: block; cursor: zoom-in; }
+.prose .phone-comparison figcaption { color: var(--muted); font-size: .91rem; line-height: 1.5; margin-top: .55rem; }
+@media (max-width: 540px) {
+  .prose .phone-comparison { grid-template-columns: 1fr; max-width: 17rem; }
+}

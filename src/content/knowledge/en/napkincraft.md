@@ -9,7 +9,9 @@ version: "v0.1.0"
 videoSrc: "/tools/napkincraft/Napkincraft-demo.mp4"
 ---
 
-[Download Napkincraft for Windows, macOS or Linux](https://github.com/tyoung515-svg/napkincraft/releases/tag/v0.1.0) · [Open the finished tray in CAD](https://github.com/tyoung515-svg/napkincraft/releases/download/v0.1.0/Workbench-tray.step)
+Using a phone or tablet? [Try the Android follow-up with a glue-up square](/knowledge/napkincraft-mobile/). The video was recorded with the first desktop preview.
+
+[Download Napkincraft for Windows, macOS or Linux](https://github.com/tyoung515-svg/napkincraft/releases/tag/v0.1.9) · [Open the finished tray in CAD](https://github.com/tyoung515-svg/napkincraft/releases/download/v0.1.9/Workbench-tray.step)
 
 The smallest screws on the bench keep getting lost among the washers. You can draw the tray you want in ten seconds. Turning that drawing into a printable part is where you might get stuck.
 
@@ -43,4 +45,4 @@ The desktop preview includes SolidCraft CLI and opens a sketchpad in your browse
 
 The walkthrough uses scripted agent replies so you can reproduce it offline. Napkincraft builds the real part, measures it and exports the STEP file during the recording.
 
-[Browse the MIT-licensed source and all six screenshots](https://github.com/tyoung515-svg/napkincraft) · [Download the video](https://github.com/tyoung515-svg/napkincraft/releases/download/v0.1.0/Napkincraft-demo.mp4)
+[Browse the MIT-licensed source and screenshots](https://github.com/tyoung515-svg/napkincraft) · [Download the video](https://github.com/tyoung515-svg/napkincraft/releases/download/v0.1.9/Napkincraft-demo.mp4)
